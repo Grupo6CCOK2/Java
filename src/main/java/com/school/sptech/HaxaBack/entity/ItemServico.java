@@ -2,10 +2,12 @@ package com.school.sptech.HaxaBack.entity;
 
 import jakarta.persistence.*;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 @Entity
 @Table(name = "itemServico")
+@IdClass(ItemServico.ItemServicoId.class)
 public class ItemServico {
 
     @Id
@@ -24,7 +26,7 @@ public class ItemServico {
     @JoinColumn(name = "Servico_idServico", insertable = false, updatable = false, nullable = false)
     private Servico servico;
 
-    @Column(name = "preco_unitario", nullable = false, precision = 10, scale = 2)
+    @Column(name = "preco_unitario", nullable = false)
     private Double precoUnitario;
 
     public ItemServico() {
@@ -80,9 +82,47 @@ public class ItemServico {
         this.precoUnitario = precoUnitario;
     }
 
-    public boolean chavesIguais(ItemServico outro) {
-        if (outro == null) return false;
-        return Objects.equals(agendamentoId, outro.agendamentoId)
-                && Objects.equals(servicoId, outro.servicoId);
+    public static class ItemServicoId implements Serializable {
+
+        private Integer agendamentoId;
+        private Integer servicoId;
+
+        public ItemServicoId() {
+        }
+
+        public ItemServicoId(Integer agendamentoId, Integer servicoId) {
+            this.agendamentoId = agendamentoId;
+            this.servicoId = servicoId;
+        }
+
+        public Integer getAgendamentoId() {
+            return agendamentoId;
+        }
+
+        public void setAgendamentoId(Integer agendamentoId) {
+            this.agendamentoId = agendamentoId;
+        }
+
+        public Integer getServicoId() {
+            return servicoId;
+        }
+
+        public void setServicoId(Integer servicoId) {
+            this.servicoId = servicoId;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            ItemServicoId that = (ItemServicoId) o;
+            return Objects.equals(agendamentoId, that.agendamentoId)
+                    && Objects.equals(servicoId, that.servicoId);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(agendamentoId, servicoId);
+        }
     }
 }

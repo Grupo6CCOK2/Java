@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface DependenteRepository extends JpaRepository<Dependente, Integer> {
+public interface DependenteRepository extends JpaRepository<Dependente, Dependente.DependenteId> {
     Optional<Dependente> findByIdDependentesAndUsuarioId(Integer idDependentes, Integer usuarioId);
 }
