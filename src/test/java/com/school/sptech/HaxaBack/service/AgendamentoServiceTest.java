@@ -431,4 +431,11 @@ class AgendamentoServiceTest {
             Mockito.verify(agendamentoRepository, Mockito.never()).deleteById(id);
         }
     }
+
+    @Test
+    @DisplayName("Deve realizar um cadastro de um funcionario")
+    void deveCadastrarUmFuncionario(){
+
+    }
+
 }
