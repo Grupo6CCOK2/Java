@@ -2,47 +2,58 @@ package com.school.sptech.HaxaBack.entity;
 
 import jakarta.persistence.*;
 
-import java.math.BigDecimal;
+import java.io.Serializable;
+import java.util.Objects;
 
 @Entity
 @Table(name = "itemServico")
+@IdClass(ItemServico.ItemServicoId.class)
 public class ItemServico {
 
-    @EmbeddedId
-    private ItemServicoId id = new ItemServicoId();
+    @Id
+    @Column(name = "Agendamento_idAgendamento", nullable = false)
+    private Integer agendamentoId;
+
+    @Id
+    @Column(name = "Servico_idServico", nullable = false)
+    private Integer servicoId;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @MapsId("agendamentoId")
-    @JoinColumn(name = "Agendamento_idAgendamento", nullable = false)
+    @JoinColumn(name = "Agendamento_idAgendamento", insertable = false, updatable = false, nullable = false)
     private Agendamento agendamento;
 
-    @ManyToOne
-    @MapsId("servicoId")
-    @JoinColumn(name = "Servico_idServico", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Servico_idServico", insertable = false, updatable = false, nullable = false)
     private Servico servico;
 
-    @Column(name = "preco_unitario", nullable = false, precision = 10, scale = 2)
-    private BigDecimal precoUnitario;
+    @Column(name = "preco_unitario", nullable = false)
+    private Double precoUnitario;
 
     public ItemServico() {
     }
 
-    public ItemServico(Agendamento agendamento, Servico servico, BigDecimal precoUnitario) {
-        this.id = new ItemServicoId(
-                agendamento != null ? agendamento.getId() : null,
-                servico != null ? servico.getIdServico() : null
-        );
+    public ItemServico(Agendamento agendamento, Servico servico, Double precoUnitario) {
         this.agendamento = agendamento;
         this.servico = servico;
+        this.agendamentoId = agendamento != null ? agendamento.getId() : null;
+        this.servicoId = servico != null ? servico.getIdServico() : null;
         this.precoUnitario = precoUnitario;
     }
 
-    public ItemServicoId getId() {
-        return id;
+    public Integer getAgendamentoId() {
+        return agendamentoId;
     }
 
-    public void setId(ItemServicoId id) {
-        this.id = id;
+    public void setAgendamentoId(Integer agendamentoId) {
+        this.agendamentoId = agendamentoId;
+    }
+
+    public Integer getServicoId() {
+        return servicoId;
+    }
+
+    public void setServicoId(Integer servicoId) {
+        this.servicoId = servicoId;
     }
 
     public Agendamento getAgendamento() {
@@ -51,6 +62,7 @@ public class ItemServico {
 
     public void setAgendamento(Agendamento agendamento) {
         this.agendamento = agendamento;
+        this.agendamentoId = agendamento != null ? agendamento.getId() : null;
     }
 
     public Servico getServico() {
@@ -59,13 +71,58 @@ public class ItemServico {
 
     public void setServico(Servico servico) {
         this.servico = servico;
+        this.servicoId = servico != null ? servico.getIdServico() : null;
     }
 
-    public BigDecimal getPrecoUnitario() {
+    public Double getPrecoUnitario() {
         return precoUnitario;
     }
 
-    public void setPrecoUnitario(BigDecimal precoUnitario) {
+    public void setPrecoUnitario(Double precoUnitario) {
         this.precoUnitario = precoUnitario;
+    }
+
+    public static class ItemServicoId implements Serializable {
+
+        private Integer agendamentoId;
+        private Integer servicoId;
+
+        public ItemServicoId() {
+        }
+
+        public ItemServicoId(Integer agendamentoId, Integer servicoId) {
+            this.agendamentoId = agendamentoId;
+            this.servicoId = servicoId;
+        }
+
+        public Integer getAgendamentoId() {
+            return agendamentoId;
+        }
+
+        public void setAgendamentoId(Integer agendamentoId) {
+            this.agendamentoId = agendamentoId;
+        }
+
+        public Integer getServicoId() {
+            return servicoId;
+        }
+
+        public void setServicoId(Integer servicoId) {
+            this.servicoId = servicoId;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            ItemServicoId that = (ItemServicoId) o;
+            return Objects.equals(agendamentoId, that.agendamentoId)
+                    && Objects.equals(servicoId, that.servicoId);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(agendamentoId, servicoId);
+        }
     }
 }
