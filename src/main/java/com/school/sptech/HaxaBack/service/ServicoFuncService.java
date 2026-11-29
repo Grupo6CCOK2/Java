@@ -93,6 +93,7 @@ public class ServicoFuncService {
 
         servicoFunc.setFuncionario(funcionario);
         servicoFunc.setServico(servico);
+        servicoFunc.setId(idServicoFunc);
 
         return repository.save(servicoFunc);
     }
