@@ -6,20 +6,25 @@ import com.school.sptech.HaxaBack.entity.Cliente;
 import com.school.sptech.HaxaBack.entity.Dependente;
 import com.school.sptech.HaxaBack.entity.Funcionario;
 import com.school.sptech.HaxaBack.entity.Servico;
+import com.school.sptech.HaxaBack.entity.ServicoFunc;
 import com.school.sptech.HaxaBack.repository.AgendamentoRepository;
 import com.school.sptech.HaxaBack.repository.ClienteRepository;
 import com.school.sptech.HaxaBack.repository.DependenteRepository;
 import com.school.sptech.HaxaBack.repository.FuncionarioRepository;
 import com.school.sptech.HaxaBack.repository.ItemServicoRepository;
 import com.school.sptech.HaxaBack.repository.ServicoRepository;
+import com.school.sptech.HaxaBack.repository.ServicoFuncRepository;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -49,8 +54,58 @@ class AgendamentoServiceTest {
     @Mock
     private ItemServicoRepository itemServicoRepository;
 
+    @Mock
+    private ServicoFuncRepository servicoFuncRepository;
+
+    @Mock
+    private EstrategiaConflitoAgenda estrategiaConflitoAgenda;
+
     @InjectMocks
     private AgendamentoService agendamentoService;
+
+    @BeforeEach
+    void configurarEstrategiasEstrategiasEDuracoes() {
+        ServicoFunc servico3 = new ServicoFunc();
+        servico3.setServicoId(3);
+        servico3.setTempoDuracao(LocalTime.of(0, 30));
+        ServicoFunc servico4 = new ServicoFunc();
+        servico4.setServicoId(4);
+        servico4.setTempoDuracao(LocalTime.of(0, 30));
+        lenient().when(servicoFuncRepository.findAllByFuncionario(any()))
+                .thenReturn(List.of(servico3, servico4));
+        lenient().when(estrategiaConflitoAgenda.conflita(any(), any(), any(), any()))
+                .thenReturn(false);
+        Agendamento existente = novoAgendamento();
+        existente.setId(1);
+        existente.setStatus(com.school.sptech.HaxaBack.entity.StatusAgendamento.Pendente);
+        lenient().when(agendamentoRepository.findById(1)).thenReturn(Optional.of(existente));
+        lenient().when(agendamentoRepository.save(any(Agendamento.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+    }
+
+    private Agendamento novoAgendamento() {
+        Agendamento agendamento = new Agendamento();
+        agendamento.setData(LocalDate.of(2030, 1, 15));
+        agendamento.setHorario(LocalTime.of(9, 0));
+        return agendamento;
+    }
+
+    @Test
+    void deveConfirmarAgendamentoPendente() {
+        Agendamento resultado = agendamentoService.atualizarStatus(
+                1, com.school.sptech.HaxaBack.entity.StatusAgendamento.Confirmado);
+
+        assertEquals(com.school.sptech.HaxaBack.entity.StatusAgendamento.Confirmado, resultado.getStatus());
+        verify(agendamentoRepository).save(resultado);
+    }
+
+    @Test
+    void deveImpedirConclusaoDiretaDeAgendamentoPendente() {
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> agendamentoService.atualizarStatus(
+                1, com.school.sptech.HaxaBack.entity.StatusAgendamento.Concluido));
+
+        verify(agendamentoRepository, never()).save(any());
+    }
 
     @Test
     void deveBuscarAgendamentos() {
@@ -83,7 +138,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveBuscarAgendamentoPorId() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.findById(1))
                 .thenReturn(Optional.of(agendamento));
@@ -108,7 +163,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveCadastrarAgendamentoSemDependente() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
 
@@ -126,6 +181,7 @@ class AgendamentoServiceTest {
 
         if (resultado != null) {
             assertNotNull(resultado);
+            assertEquals(com.school.sptech.HaxaBack.entity.StatusAgendamento.Pendente, resultado.getStatus());
         } else {
             fail("Agendamento não foi cadastrado");
         }
@@ -136,7 +192,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveCadastrarAgendamentoComDependente() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Dependente dependente = new Dependente();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
@@ -162,7 +218,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoClienteNaoForEncontradoNoCadastro() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(clienteRepository.findById(1)).thenReturn(Optional.empty());
 
@@ -174,7 +230,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoFuncionarioNaoForEncontradoNoCadastro() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
         when(funcionarioRepository.findById(2)).thenReturn(Optional.empty());
@@ -187,7 +243,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoDependenteNaoPertencerAoCliente() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
         when(funcionarioRepository.findById(2)).thenReturn(Optional.of(new Funcionario()));
@@ -202,7 +258,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoServicoNaoForEncontradoNoCadastro() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
         when(funcionarioRepository.findById(2)).thenReturn(Optional.of(new Funcionario()));
@@ -216,31 +272,20 @@ class AgendamentoServiceTest {
 
     @Test
     void deveCadastrarAgendamentoComListaVaziaDeServicos() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
         when(funcionarioRepository.findById(2)).thenReturn(Optional.of(new Funcionario()));
-        when(agendamentoRepository.existsByDataAndHorarioAndFuncionarioIdAndStatusNot(
-                any(), any(), eq(2), any())).thenReturn(false);
-        when(agendamentoRepository.save(agendamento)).thenReturn(agendamento);
-        when(itemServicoRepository.saveAll(anyList()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Agendamento resultado = agendamentoService.cadastrar(
-                agendamento, 1, 2, null, List.of());
-
-        if (resultado != null) {
-            assertNotNull(resultado);
-        } else {
-            fail("Agendamento não foi cadastrado");
-        }
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () ->
+                agendamentoService.cadastrar(agendamento, 1, 2, null, List.of()));
 
         verify(servicoRepository, never()).findById(anyInt());
+        verify(agendamentoRepository, never()).save(any());
     }
 
     @Test
     void deveCadastrarAgendamentoComVariosServicos() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Servico servico1 = new Servico();
         Servico servico2 = new Servico();
 
@@ -267,7 +312,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveIgnorarServicosDuplicadosNoCadastro() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
 
@@ -289,7 +334,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoHorarioEstiverOcupadoNoCadastro() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
 
@@ -307,7 +352,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveAtualizarAgendamentoSemDependente() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
 
@@ -331,7 +376,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveAtualizarAgendamentoComDependente() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Dependente dependente = new Dependente();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
@@ -358,7 +403,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoAgendamentoNaoExistirNaAtualizacao() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.existsById(1)).thenReturn(false);
         when(clienteRepository.findById(1)).thenReturn(Optional.empty());
@@ -371,7 +416,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoClienteNaoForEncontradoNaAtualizacao() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.existsById(1)).thenReturn(true);
         when(clienteRepository.findById(1)).thenReturn(Optional.empty());
@@ -384,7 +429,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoFuncionarioNaoForEncontradoNaAtualizacao() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.existsById(1)).thenReturn(true);
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
@@ -398,7 +443,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoDependenteNaoPertencerAoClienteNaAtualizacao() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.existsById(1)).thenReturn(true);
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
@@ -414,7 +459,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoServicoNaoForEncontradoNaAtualizacao() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.existsById(1)).thenReturn(true);
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
@@ -429,7 +474,7 @@ class AgendamentoServiceTest {
 
     @Test
     void deveLancarExcecaoQuandoHorarioEstiverOcupadoNaAtualizacao() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
         Servico servico = new Servico();
         servico.setValor(BigDecimal.valueOf(50));
 
@@ -448,22 +493,15 @@ class AgendamentoServiceTest {
 
     @Test
     void deveAtualizarAgendamentoComListaVaziaDeServicos() {
-        Agendamento agendamento = new Agendamento();
+        Agendamento agendamento = novoAgendamento();
 
         when(agendamentoRepository.existsById(1)).thenReturn(true);
         when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
         when(funcionarioRepository.findById(2)).thenReturn(Optional.of(new Funcionario()));
-        when(agendamentoRepository.existsByDataAndHorarioAndFuncionarioIdAndStatusNotAndIdNot(
-                any(), any(), eq(2), any(), eq(1))).thenReturn(false);
-        when(agendamentoRepository.save(agendamento)).thenReturn(agendamento);
-        when(itemServicoRepository.saveAll(anyList()))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        Agendamento resultado = agendamentoService.atualizar(
-                1, agendamento, 1, 2, null, List.of());
-
-        assertNotNull(resultado);
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () ->
+                agendamentoService.atualizar(1, agendamento, 1, 2, null, List.of()));
         verify(servicoRepository, never()).findById(anyInt());
+        verify(agendamentoRepository, never()).save(any());
     }
 
     @Test

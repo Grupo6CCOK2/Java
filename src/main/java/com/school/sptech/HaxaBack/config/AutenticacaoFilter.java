@@ -93,7 +93,7 @@ public class AutenticacaoFilter extends OncePerRequestFilter {
         String jti = jwtTokenManager.getJtiFromToken(jwtToken);
         boolean sessaoAtiva = sessaoService.sessaoEstaAtiva(jti, username);
 
-        if (jwtTokenManager.validateToken(jwtToken, userDetails) && sessaoAtiva) {
+        if (userDetails.isEnabled() && jwtTokenManager.validateToken(jwtToken, userDetails) && sessaoAtiva) {
             UsernamePasswordAuthenticationToken autenticacao = new UsernamePasswordAuthenticationToken(
                     userDetails, null, userDetails.getAuthorities());
             autenticacao.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

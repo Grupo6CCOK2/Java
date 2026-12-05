@@ -194,7 +194,7 @@ public class AgendamentoResponseDto {
         private String tipoServico;
 
         @Schema(description = "Preço unitário aplicado no agendamento", example = "50.00")
-        private Double precoUnitario;
+        private java.math.BigDecimal precoUnitario;
 
         public Integer getIdServico() {
             return idServico;
@@ -212,11 +212,11 @@ public class AgendamentoResponseDto {
             this.tipoServico = tipoServico;
         }
 
-        public Double getPrecoUnitario() {
+        public java.math.BigDecimal getPrecoUnitario() {
             return precoUnitario;
         }
 
-        public void setPrecoUnitario(Double precoUnitario) {
+        public void setPrecoUnitario(java.math.BigDecimal precoUnitario) {
             this.precoUnitario = precoUnitario;
         }
     }

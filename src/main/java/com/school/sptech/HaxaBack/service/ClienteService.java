@@ -95,19 +95,21 @@ public class ClienteService {
     }
 
     public Cliente atualizarCliente(Integer id, Cliente clienteParaAtualizar){
-        if (!clienteRepository.existsById(id)){
-            throw new ObjetoNaoEncontradoException("Cliente não encontrado");
-        }
+        Cliente clienteExistente = clienteRepository.findById(id)
+                .orElseThrow(() -> new ObjetoNaoEncontradoException("Cliente não encontrado"));
 
         if (clienteRepository.existsByEmailAndIdNot(clienteParaAtualizar.getEmail(), id)){
             throw new ObjetoDuplicadoException("Cliente duplicado");
         }
 
         String senhaCriptografada = passwordEncoder.encode(clienteParaAtualizar.getSenha());
-        clienteParaAtualizar.setSenha(senhaCriptografada);
-
-        clienteParaAtualizar.setId(id);
-        return clienteRepository.save(clienteParaAtualizar);
+        clienteExistente.setNome(clienteParaAtualizar.getNome());
+        clienteExistente.setSobrenome(clienteParaAtualizar.getSobrenome());
+        clienteExistente.setTelefone(clienteParaAtualizar.getTelefone());
+        clienteExistente.setEmail(clienteParaAtualizar.getEmail());
+        clienteExistente.setSenha(senhaCriptografada);
+        clienteExistente.setDataNascimento(clienteParaAtualizar.getDataNascimento());
+        return clienteRepository.save(clienteExistente);
     }
 
     @Transactional
@@ -119,5 +121,6 @@ public class ClienteService {
         Cliente cliente = clienteOptional.get();
         cliente.setAtivo(false);
         clienteRepository.save(cliente);
+        sessaoService.desativarTodas(cliente);
     }
 }

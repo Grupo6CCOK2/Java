@@ -17,12 +17,16 @@ public class ClienteDetalhesDto implements UserDetails {
     private final String senha;
 
     private final Integer tipoUsuario;
+    private final Integer userId;
+    private final boolean ativo;
 
     public ClienteDetalhesDto(Cliente cliente) {
         this.nome = cliente.getNome();
         this.email = cliente.getEmail();
         this.senha = cliente.getSenha();
         this.tipoUsuario = cliente.getTipoUsuario();
+        this.userId = cliente.getId();
+        this.ativo = Boolean.TRUE.equals(cliente.getAtivo());
     }
 
     public String getNome() {
@@ -32,6 +36,8 @@ public class ClienteDetalhesDto implements UserDetails {
     public Integer getTipoUsuario() {
         return tipoUsuario;
     }
+
+    public Integer getUserId() { return userId; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -73,6 +79,6 @@ public class ClienteDetalhesDto implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return ativo;
     }
 }

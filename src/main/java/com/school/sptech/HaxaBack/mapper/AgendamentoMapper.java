@@ -19,7 +19,6 @@ public class AgendamentoMapper {
 
         agendamento.setData(dto.getData());
         agendamento.setHorario(dto.getHorario());
-        agendamento.setStatus(dto.getStatus());
 
         return agendamento;
     }

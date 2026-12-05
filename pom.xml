@@ -145,7 +145,17 @@
 							<!-- Includes: Especifica quais classes ou pacotes devem ser incluídos na verificação de cobertura. -->
 							<!-- Poderíamos ter usado <exclude> para excluir classes ou pacotes específicos. -->
 							<includes>
-								<include>school/sptech/*</include>
+								<include>com/school/sptech/HaxaBack/*</include>
+								<include>com/school/sptech/HaxaBack/config/*</include>
+								<include>com/school/sptech/HaxaBack/config/swagger/*</include>
+								<include>com/school/sptech/HaxaBack/controller/*</include>
+								<include>com/school/sptech/HaxaBack/dto/*</include>
+								<include>com/school/sptech/HaxaBack/entity/*</include>
+								<include>com/school/sptech/HaxaBack/exception/*</include>
+								<include>com/school/sptech/HaxaBack/mapper/*</include>
+								<include>com/school/sptech/HaxaBack/repository/*</include>
+								<include>com/school/sptech/HaxaBack/service/*</include>
+								<include>com/school/sptech/HaxaBack/validator/*</include>
 							</includes>
 
 							<!-- Rules: Define as regras de cobertura que devem ser atendidas. -->
@@ -157,11 +167,11 @@
 									<limits>
 										<limit>
 											<!-- Counter: Especifica o tipo de cobertura a ser verificada, como instruções, branches, linhas, etc. -->
-											<counter>BRANCH</counter>
+											<counter>INSTRUCTION</counter>
 											<!-- Value e Minimum: Define o valor mínimo de cobertura que deve ser atendido para o tipo de cobertura especificado. -->
-											<!-- Nesse caso, estamos exigindo que a cobertura de branches seja de pelo menos 70%. -->
+											<!-- O projeto exige ao menos 50% de cobertura das instruções. -->
 											<value>COVEREDRATIO</value>
-											<minimum>0.7</minimum>
+											<minimum>0.5</minimum>
 										</limit>
 									</limits>
 								</rule>

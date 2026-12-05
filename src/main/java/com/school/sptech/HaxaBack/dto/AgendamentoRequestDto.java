@@ -1,6 +1,5 @@
 package com.school.sptech.HaxaBack.dto;
 
-import com.school.sptech.HaxaBack.entity.StatusAgendamento;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotEmpty;
@@ -21,10 +20,6 @@ public class AgendamentoRequestDto {
     @NotNull
     private LocalTime horario;
 
-    @Schema(description = "Situação atual do agendamento", example = "Pendente")
-    @NotNull
-    private StatusAgendamento status;
-
     @Schema(description = "ID do cliente responsável pelo agendamento", example = "1")
     @NotNull
     private Integer fkUsuario;
@@ -43,10 +38,9 @@ public class AgendamentoRequestDto {
     public AgendamentoRequestDto() {
     }
 
-    public AgendamentoRequestDto(LocalDate data, LocalTime horario, StatusAgendamento status, Integer fkUsuario, Integer fkFuncionario, Integer fkDependente, List<Integer> servicosIds) {
+    public AgendamentoRequestDto(LocalDate data, LocalTime horario, Integer fkUsuario, Integer fkFuncionario, Integer fkDependente, List<Integer> servicosIds) {
         this.data = data;
         this.horario = horario;
-        this.status = status;
         this.fkUsuario = fkUsuario;
         this.fkFuncionario = fkFuncionario;
         this.fkDependente = fkDependente;
@@ -67,14 +61,6 @@ public class AgendamentoRequestDto {
 
     public void setHorario(LocalTime horario) {
         this.horario = horario;
-    }
-
-    public StatusAgendamento getStatus() {
-        return status;
-    }
-
-    public void setStatus(StatusAgendamento status) {
-        this.status = status;
     }
 
     public Integer getFkUsuario() {

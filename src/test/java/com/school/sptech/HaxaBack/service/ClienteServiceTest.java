@@ -148,19 +148,25 @@ class ClienteServiceTest {
         cliente.setEmail("novo@email.com");
         cliente.setSenha("123456");
 
-        when(clienteRepository.existsById(1)).thenReturn(true);
+        Cliente clienteExistente = new Cliente();
+        clienteExistente.setId(1);
+        clienteExistente.setTipoUsuario(1);
+        clienteExistente.setAtivo(true);
+        when(clienteRepository.findById(1)).thenReturn(Optional.of(clienteExistente));
         when(clienteRepository.existsByEmailAndIdNot("novo@email.com", 1))
                 .thenReturn(false);
         when(passwordEncoder.encode("123456")).thenReturn("senhaCriptografada");
-        when(clienteRepository.save(cliente)).thenReturn(cliente);
+        when(clienteRepository.save(clienteExistente)).thenReturn(clienteExistente);
 
         Cliente resultado = clienteService.atualizarCliente(1, cliente);
 
         assertNotNull(resultado);
         assertEquals(1, resultado.getId());
         assertEquals("senhaCriptografada", resultado.getSenha());
+        assertEquals(1, resultado.getTipoUsuario());
+        assertTrue(resultado.getAtivo());
 
-        verify(clienteRepository).save(cliente);
+        verify(clienteRepository).save(clienteExistente);
     }
 
     @Test
@@ -169,7 +175,7 @@ class ClienteServiceTest {
         cliente.setEmail("teste@email.com");
         cliente.setSenha("123456");
 
-        when(clienteRepository.existsById(1)).thenReturn(false);
+        when(clienteRepository.findById(1)).thenReturn(Optional.empty());
 
         assertThrows(ObjetoNaoEncontradoException.class,
                 () -> clienteService.atualizarCliente(1, cliente));
@@ -184,7 +190,7 @@ class ClienteServiceTest {
         cliente.setEmail("teste@email.com");
         cliente.setSenha("123456");
 
-        when(clienteRepository.existsById(1)).thenReturn(true);
+        when(clienteRepository.findById(1)).thenReturn(Optional.of(new Cliente()));
         when(clienteRepository.existsByEmailAndIdNot("teste@email.com", 1))
                 .thenReturn(true);
 

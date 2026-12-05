@@ -8,6 +8,7 @@ import com.school.sptech.HaxaBack.exception.ObjetoNaoEncontradoException;
 import com.school.sptech.HaxaBack.mapper.FuncionarioMapper;
 import com.school.sptech.HaxaBack.repository.ClienteRepository;
 import com.school.sptech.HaxaBack.repository.FuncionarioRepository;
+import com.school.sptech.HaxaBack.service.SessaoService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,11 +24,14 @@ public class FuncionarioService {
     private final ClienteRepository clienteRepository;
 
     private final PasswordEncoder passwordEncoder;
+    private final SessaoService sessaoService;
 
-    public FuncionarioService(FuncionarioRepository funcionarioRepository, ClienteRepository clienteRepository, PasswordEncoder passwordEncoder) {
+    public FuncionarioService(FuncionarioRepository funcionarioRepository, ClienteRepository clienteRepository,
+                             PasswordEncoder passwordEncoder, SessaoService sessaoService) {
         this.funcionarioRepository = funcionarioRepository;
         this.clienteRepository = clienteRepository;
         this.passwordEncoder = passwordEncoder;
+        this.sessaoService = sessaoService;
     }
 
     public List<Funcionario> listar() {
@@ -89,6 +93,7 @@ public class FuncionarioService {
         usuario.setAtivo(false);
         usuario.setTipoUsuario(1);
         clienteRepository.save(usuario);
+        sessaoService.desativarTodas(usuario);
     }
 }
 

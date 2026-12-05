@@ -23,7 +23,7 @@ public class Agendamento {
     private LocalTime horario;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", columnDefinition = "ENUM('Pendente', 'Confirmado', 'Cancelado', 'Concluido')")
+    @Column(name = "status", nullable = false, columnDefinition = "ENUM('Pendente', 'Confirmado', 'Cancelado', 'Concluido')")
     private StatusAgendamento status;
 
     @ManyToOne

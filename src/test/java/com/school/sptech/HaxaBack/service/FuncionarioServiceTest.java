@@ -7,6 +7,7 @@ import com.school.sptech.HaxaBack.exception.ObjetoDuplicadoException;
 import com.school.sptech.HaxaBack.exception.ObjetoNaoEncontradoException;
 import com.school.sptech.HaxaBack.repository.ClienteRepository;
 import com.school.sptech.HaxaBack.repository.FuncionarioRepository;
+import com.school.sptech.HaxaBack.service.SessaoService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -33,6 +34,9 @@ class FuncionarioServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private SessaoService sessaoService;
 
     @InjectMocks
     private FuncionarioService funcionarioService;

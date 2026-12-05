@@ -35,6 +35,9 @@ public class ClienteController {
     @Value("${jwt.validity}")
     private long jwtValidity;
 
+    @Value("${cookie.secure:false}")
+    private boolean cookieSecure;
+
     private final SessaoService sessaoService;
     private final GerenciadorTokenJwt gerenciadorTokenJwt;
     private final ClienteService clienteService;
@@ -81,7 +84,7 @@ public class ClienteController {
 
         ResponseCookie cookie = ResponseCookie.from(COOKIE_NOME, autenticado.getToken())
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .sameSite("Strict")
                 .path("/")
                 .maxAge(Duration.ofSeconds(jwtValidity))
@@ -106,7 +109,7 @@ public class ClienteController {
 
         ResponseCookie cookie = ResponseCookie.from(COOKIE_NOME, "")
                 .httpOnly(true)
-                .secure(false)
+                .secure(cookieSecure)
                 .sameSite("Strict")
                 .path("/")
                 .maxAge(0)

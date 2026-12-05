@@ -3,6 +3,7 @@ package com.school.sptech.HaxaBack.entity;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Objects;
 
 @Entity
@@ -26,13 +27,13 @@ public class ItemServico {
     @JoinColumn(name = "Servico_idServico", insertable = false, updatable = false, nullable = false)
     private Servico servico;
 
-    @Column(name = "preco_unitario", nullable = false)
-    private Double precoUnitario;
+    @Column(name = "preco_unitario", nullable = false, precision = 10, scale = 2)
+    private BigDecimal precoUnitario;
 
     public ItemServico() {
     }
 
-    public ItemServico(Agendamento agendamento, Servico servico, Double precoUnitario) {
+    public ItemServico(Agendamento agendamento, Servico servico, BigDecimal precoUnitario) {
         this.agendamento = agendamento;
         this.servico = servico;
         this.agendamentoId = agendamento != null ? agendamento.getId() : null;
@@ -74,11 +75,11 @@ public class ItemServico {
         this.servicoId = servico != null ? servico.getIdServico() : null;
     }
 
-    public Double getPrecoUnitario() {
+    public BigDecimal getPrecoUnitario() {
         return precoUnitario;
     }
 
-    public void setPrecoUnitario(Double precoUnitario) {
+    public void setPrecoUnitario(BigDecimal precoUnitario) {
         this.precoUnitario = precoUnitario;
     }
 

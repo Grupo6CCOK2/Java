@@ -2,6 +2,7 @@ package com.school.sptech.HaxaBack.config;
 
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -62,6 +63,10 @@ public class AutenticacaoProvider implements AuthenticationProvider {
         // Carrega o usuário do banco de dados pelo e-mail
         // Lança UsernameNotFoundException se o usuário não existir
         UserDetails userDetails = this.usuarioAutorizacaoService.loadUserByUsername(username);
+
+        if (!userDetails.isEnabled()) {
+            throw new DisabledException("Conta desativada");
+        }
 
         // Compara a senha digitada com o hash BCrypt armazenado no banco
         if (this.passwordEncoder.matches(password, userDetails.getPassword())) {

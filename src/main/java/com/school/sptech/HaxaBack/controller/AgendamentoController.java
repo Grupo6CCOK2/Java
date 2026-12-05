@@ -2,6 +2,7 @@ package com.school.sptech.HaxaBack.controller;
 
 import com.school.sptech.HaxaBack.dto.AgendamentoRequestDto;
 import com.school.sptech.HaxaBack.dto.AgendamentoResponseDto;
+import com.school.sptech.HaxaBack.dto.AgendamentoStatusRequestDto;
 import com.school.sptech.HaxaBack.entity.Agendamento;
 import com.school.sptech.HaxaBack.mapper.AgendamentoMapper;
 import com.school.sptech.HaxaBack.service.AgendamentoService;
@@ -15,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.school.sptech.HaxaBack.dto.ClienteDetalhesDto;
 
 @RestController
 @RequestMapping("/agendamentos")
@@ -48,7 +51,11 @@ public class AgendamentoController {
     @Operation(summary = "Cadastrar agendamento", description = "Realiza o cadastro de um novo agendamento no sistema")
     @PostMapping
     @SecurityRequirement(name = "Bearer")
-    public ResponseEntity<AgendamentoResponseDto> cadastrar(@Valid @RequestBody AgendamentoRequestDto dto){
+    public ResponseEntity<AgendamentoResponseDto> cadastrar(@Valid @RequestBody AgendamentoRequestDto dto,
+                                                             @AuthenticationPrincipal ClienteDetalhesDto usuario){
+        if (usuario.getAuthorities().stream().anyMatch(autoridade -> autoridade.getAuthority().equals("ROLE_CLIENTE"))) {
+            dto.setFkUsuario(usuario.getUserId());
+        }
         Agendamento agendamento = agendamentoService.cadastrar(
                 AgendamentoMapper.toEntity(dto),
                 dto.getFkUsuario(),
@@ -74,6 +81,15 @@ public class AgendamentoController {
         );
 
         return ResponseEntity.status(200).body(AgendamentoMapper.toResponse(agendamento));
+    }
+
+    @Operation(summary = "Atualiza o status do agendamento", description = "Realiza uma transição válida de status")
+    @PatchMapping("/{id}/status")
+    @SecurityRequirement(name = "Bearer")
+    public ResponseEntity<AgendamentoResponseDto> atualizarStatus(
+            @PathVariable Integer id, @Valid @RequestBody AgendamentoStatusRequestDto dto) {
+        Agendamento atualizado = agendamentoService.atualizarStatus(id, dto.getStatus());
+        return ResponseEntity.ok(AgendamentoMapper.toResponse(atualizado));
     }
 
     @Operation(summary = "Deletar um agendamento", description = "Deletar um agendamento do sistema")

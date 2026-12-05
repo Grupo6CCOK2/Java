@@ -13,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.school.sptech.HaxaBack.dto.ClienteDetalhesDto;
 
 @RestController
 @RequestMapping("/dependentes")
@@ -36,7 +38,11 @@ public class DependenteController {
     @Operation(summary = "Cadastrar dependente", description = "Cadastra um novo dependente vinculado a um usuário")
     @PostMapping
     @SecurityRequirement(name = "Bearer")
-    public ResponseEntity<DependenteResponseDto> cadastrar(@Valid @RequestBody DependenteRequestDto dto) {
+    public ResponseEntity<DependenteResponseDto> cadastrar(@Valid @RequestBody DependenteRequestDto dto,
+                                                           @AuthenticationPrincipal ClienteDetalhesDto usuario) {
+        if (usuario.getAuthorities().stream().anyMatch(autoridade -> autoridade.getAuthority().equals("ROLE_CLIENTE"))) {
+            dto.setFkUsuario(usuario.getUserId());
+        }
         Dependente salvo = dependenteService.cadastrar(DependenteMapper.toEntity(dto), dto.getFkUsuario());
         return ResponseEntity.status(201).body(DependenteMapper.toResponse(salvo));
     }

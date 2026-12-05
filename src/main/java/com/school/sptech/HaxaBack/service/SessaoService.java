@@ -3,6 +3,7 @@ package com.school.sptech.HaxaBack.service;
 import com.school.sptech.HaxaBack.entity.Cliente;
 import com.school.sptech.HaxaBack.entity.Sessao;
 import com.school.sptech.HaxaBack.repository.SessaoRepository;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +42,15 @@ public class SessaoService {
             sessao.setAtiva(false);
             sessaoRepository.save(sessao);
         });
+    }
+
+    @Transactional
+    public void desativarTodas(Cliente usuario) {
+        List<Sessao> sessoes = sessaoRepository.findAllByUsuarioAndAtivaTrue(usuario);
+        for (Sessao sessao : sessoes) {
+            sessao.setAtiva(false);
+        }
+        sessaoRepository.saveAll(sessoes);
     }
 }
 
