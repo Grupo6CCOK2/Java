@@ -16,7 +16,7 @@ import static com.school.sptech.HaxaBack.mapper.ServicoFuncMapper.toResponse;
 
 @RestController
 @RequestMapping("/servicos-funcionarios")
-@Tag(name = "Serviço-Funcionário",description = "Gerenciamento dos serviços que cada funcionário faz")
+@Tag(name = "Serviço-Funcionário", description = "Gerenciamento dos serviços que cada funcionário faz")
 public class ServicoFuncController {
 
     private final ServicoFuncService service;
@@ -40,15 +40,18 @@ public class ServicoFuncController {
         return ResponseEntity.status(201).body(toResponse(service.associar(toEntity(requestDto), requestDto.getFuncionario(), requestDto.getServico())));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ServicoFuncResponseDto> atualizar(@PathVariable Long id, @Valid @RequestBody ServicoFuncRequestDto requestDto){
-        return ResponseEntity.status(200).body(toResponse(service.atualizar(id, toEntity(requestDto), requestDto.getFuncionario(), requestDto.getServico())));
+    @PutMapping("/funcionario/{funcionarioId}/servico/{servicoId}")
+    public ResponseEntity<ServicoFuncResponseDto> atualizar(@PathVariable Integer funcionarioId,
+                                                            @PathVariable Integer servicoId,
+                                                            @Valid @RequestBody ServicoFuncRequestDto requestDto){
+        return ResponseEntity.status(200).body(toResponse(service.atualizar(funcionarioId, servicoId, toEntity(requestDto))));
     }
 
     @Transactional
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Long id){
-        service.deletar(id);
+    @DeleteMapping("/funcionario/{funcionarioId}/servico/{servicoId}")
+    public ResponseEntity<Void> deletar(@PathVariable Integer funcionarioId,
+                                        @PathVariable Integer servicoId){
+        service.deletar(funcionarioId, servicoId);
 
         return ResponseEntity.status(204).build();
     }

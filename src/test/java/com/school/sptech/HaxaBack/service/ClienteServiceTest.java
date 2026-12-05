@@ -111,6 +111,7 @@ class ClienteServiceTest {
         Cliente cliente = new Cliente();
         cliente.setEmail("teste@email.com");
         cliente.setSenha("123456");
+        cliente.setTipoUsuario(2);
 
         when(clienteRepository.existsByEmail("teste@email.com")).thenReturn(false);
         when(passwordEncoder.encode("123456")).thenReturn("senhaCriptografada");
@@ -120,6 +121,7 @@ class ClienteServiceTest {
 
         assertNotNull(resultado);
         assertEquals("senhaCriptografada", resultado.getSenha());
+        assertEquals(0, resultado.getTipoUsuario());
 
         verify(passwordEncoder).encode("123456");
         verify(clienteRepository).save(cliente);
@@ -258,6 +260,33 @@ class ClienteServiceTest {
         assertThrows(ResponseStatusException.class,
                 () -> clienteService.autenticar(cliente));
 
+        verify(sessaoService, never()).criar(any(), anyString());
+        verify(gerenciadorTokenJwt, never()).generateToken(any(), anyString());
+
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoContaEstiverDesativadaNaAutenticacao() {
+        Cliente cliente = new Cliente();
+        cliente.setEmail("teste@email.com");
+        cliente.setSenha("123456");
+
+        Cliente clienteBanco = new Cliente();
+        clienteBanco.setEmail("teste@email.com");
+        clienteBanco.setAtivo(false);
+
+        Authentication authentication = mock(Authentication.class);
+
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenReturn(authentication);
+        when(clienteRepository.findByEmail("teste@email.com"))
+                .thenReturn(Optional.of(clienteBanco));
+
+        ResponseStatusException excecao = assertThrows(ResponseStatusException.class,
+                () -> clienteService.autenticar(cliente));
+
+        assertEquals(400, excecao.getStatusCode().value());
         verify(sessaoService, never()).criar(any(), anyString());
         verify(gerenciadorTokenJwt, never()).generateToken(any(), anyString());
 

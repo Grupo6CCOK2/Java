@@ -1,8 +1,10 @@
 package com.school.sptech.HaxaBack.dto;
 
+import java.time.LocalTime;
+
 public class ServicoFuncResponseDto {
 
-    private Integer tempoDuracao;
+    private LocalTime tempoDuracao;
     private FuncionarioResponseResumidoDto funcionario;
     private ServicoResponseResumidoDto servico;
 
@@ -42,17 +44,17 @@ public class ServicoFuncResponseDto {
     public ServicoFuncResponseDto() {
     }
 
-    public ServicoFuncResponseDto(Integer tempoDuracao, FuncionarioResponseResumidoDto funcionario, ServicoResponseResumidoDto servico) {
+    public ServicoFuncResponseDto(LocalTime tempoDuracao, FuncionarioResponseResumidoDto funcionario, ServicoResponseResumidoDto servico) {
         this.tempoDuracao = tempoDuracao;
         this.funcionario = funcionario;
         this.servico = servico;
     }
 
-    public Integer getTempoDuracao() {
+    public LocalTime getTempoDuracao() {
         return tempoDuracao;
     }
 
-    public void setTempoDuracao(Integer tempoDuracao) {
+    public void setTempoDuracao(LocalTime tempoDuracao) {
         this.tempoDuracao = tempoDuracao;
     }
 

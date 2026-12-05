@@ -38,7 +38,8 @@ public class ServicoFuncService {
         Funcionario funcionario = funcionarioOptional.get();
         Servico servico = servicoOptional.get();
 
-        if (repository.existsByFuncionarioAndServico(funcionario, servico)){
+        ServicoFunc.ServicoFuncId id = new ServicoFunc.ServicoFuncId(funcionarioId, servicoId);
+        if (repository.existsById(id)){
             throw new ObjetoDuplicadoException("Essa associação já existe.");
         }
 
@@ -55,9 +56,7 @@ public class ServicoFuncService {
             throw new ObjetoNaoEncontradoException("Funcionário não encontrado.");
         }
 
-        List<ServicoFunc> servicoFuncList = repository.findAllByFuncionario(funcionarioOptional.get());
-
-        return servicoFuncList;
+        return repository.findAllByFuncionario(funcionarioOptional.get());
     }
 
     public List<ServicoFunc> listarPorServico(Integer idServico){
@@ -67,38 +66,21 @@ public class ServicoFuncService {
             throw new ObjetoNaoEncontradoException("Serviço não encontrado.");
         }
 
-        List<ServicoFunc> servicoFuncList = repository.findAllByServico(servicoOptional.get());
-
-        return servicoFuncList;
+        return repository.findAllByServico(servicoOptional.get());
     }
 
-    public ServicoFunc atualizar(Long idServicoFunc, ServicoFunc servicoFunc, Integer funcionarioId, Integer servicoId) {
-        if (!repository.existsById(idServicoFunc)){
-            throw new ObjetoNaoEncontradoException("Objeto não encontrado");
-        }
+    public ServicoFunc atualizar(Integer funcionarioId, Integer servicoId, ServicoFunc servicoFunc) {
+        ServicoFunc.ServicoFuncId id = new ServicoFunc.ServicoFuncId(funcionarioId, servicoId);
+        ServicoFunc existente = repository.findById(id)
+                .orElseThrow(() -> new ObjetoNaoEncontradoException("Objeto não encontrado"));
 
-        Optional<Funcionario> funcionarioOptional = funcionarioRepository.findById(funcionarioId);
-        Optional<Servico> servicoOptional = servicoRepository.findById(servicoId);
+        existente.setTempoDuracao(servicoFunc.getTempoDuracao());
 
-        if (funcionarioOptional.isEmpty() || servicoOptional.isEmpty()){
-            throw new ObjetoNaoEncontradoException("Objeto não encontrado");
-        }
-
-        Funcionario funcionario = funcionarioOptional.get();
-        Servico servico = servicoOptional.get();
-
-        if (repository.existsByFuncionarioAndServicoAndIdNot(funcionario, servico, idServicoFunc)){
-            throw new ObjetoDuplicadoException("Essa associação já existe.");
-        }
-
-        servicoFunc.setFuncionario(funcionario);
-        servicoFunc.setServico(servico);
-        servicoFunc.setId(idServicoFunc);
-
-        return repository.save(servicoFunc);
+        return repository.save(existente);
     }
 
-    public void deletar(Long id){
+    public void deletar(Integer funcionarioId, Integer servicoId){
+        ServicoFunc.ServicoFuncId id = new ServicoFunc.ServicoFuncId(funcionarioId, servicoId);
         if (!repository.existsById(id)){
             throw new ObjetoNaoEncontradoException("Objeto não encontrado");
         }

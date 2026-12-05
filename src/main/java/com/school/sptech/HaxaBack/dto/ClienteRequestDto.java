@@ -48,7 +48,7 @@ public class ClienteRequestDto {
     @NotNull
     private LocalDateTime dataCadastro;
 
-    @Schema(description = "Tipo do usuário (0 = Cliente, 1 = Funcionário, 2 = Administrador)", example = "0")
+    @Schema(hidden = true)
     @Min(0)
     @Max(2)
     private Integer tipoUsuario;

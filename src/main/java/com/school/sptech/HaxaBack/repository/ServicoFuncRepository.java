@@ -7,11 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface ServicoFuncRepository extends JpaRepository<ServicoFunc, Long> {
-
-    boolean existsByFuncionarioAndServico(Funcionario funcionario, Servico servico);
-
-    boolean existsByFuncionarioAndServicoAndIdNot(Funcionario funcionario, Servico servico, Long id);
+public interface ServicoFuncRepository extends JpaRepository<ServicoFunc, ServicoFunc.ServicoFuncId> {
 
     List<ServicoFunc> findAllByFuncionario(Funcionario funcionario);
 

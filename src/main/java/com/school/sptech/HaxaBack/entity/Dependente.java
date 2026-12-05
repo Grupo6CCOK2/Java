@@ -11,6 +11,7 @@ import java.util.Objects;
 public class Dependente {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "idDependentes")
     private Integer idDependentes;
 

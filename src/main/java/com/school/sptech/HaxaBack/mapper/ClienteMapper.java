@@ -23,7 +23,7 @@ public class ClienteMapper {
         cliente.setAtivo(dto.getAtivo());
         cliente.setDataNascimento(dto.getDataNascimento());
         cliente.setDataCadastro(dto.getDataCadastro());
-        cliente.setTipoUsuario(dto.getTipoUsuario());
+        cliente.setTipoUsuario(0);
         return cliente;
     }
 

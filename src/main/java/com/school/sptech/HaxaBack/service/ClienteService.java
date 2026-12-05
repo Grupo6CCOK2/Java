@@ -8,6 +8,7 @@ import com.school.sptech.HaxaBack.exception.ObjetoNaoEncontradoException;
 import com.school.sptech.HaxaBack.mapper.ClienteMapper;
 import com.school.sptech.HaxaBack.repository.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -61,6 +62,7 @@ public class ClienteService {
 
         String senhaCriptografada = passwordEncoder.encode(clienteParaCriar.getSenha());
         clienteParaCriar.setSenha(senhaCriptografada);
+        clienteParaCriar.setTipoUsuario(0);
 
         return clienteRepository.save(clienteParaCriar);
     }
@@ -77,6 +79,10 @@ public class ClienteService {
                         .orElseThrow(
                                 () -> new ResponseStatusException(404, "Email do usuário não cadastrado", null)
                         );
+
+        if (Boolean.FALSE.equals(clienteAutenticado.getAtivo())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Conta desativada");
+        }
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 

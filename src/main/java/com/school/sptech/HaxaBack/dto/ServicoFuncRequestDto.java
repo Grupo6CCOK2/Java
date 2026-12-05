@@ -1,11 +1,11 @@
 package com.school.sptech.HaxaBack.dto;
 
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+
+import java.time.LocalTime;
 
 public class ServicoFuncRequestDto {
 
-    // Tive que colocar Integer pq o Funcionario já está como Integer e preciso que sejam iguais pra utilizar o repository de funcionario na Service de ServicoFunc
     @NotNull
     private Integer funcionario;
 
@@ -13,13 +13,12 @@ public class ServicoFuncRequestDto {
     private Integer servico;
 
     @NotNull
-    @Positive
-    private Integer tempoDuracao;
+    private LocalTime tempoDuracao;
 
     public ServicoFuncRequestDto() {
     }
 
-    public ServicoFuncRequestDto(Integer funcionario, Integer servico, Integer tempoDuracao) {
+    public ServicoFuncRequestDto(Integer funcionario, Integer servico, LocalTime tempoDuracao) {
         this.funcionario = funcionario;
         this.servico = servico;
         this.tempoDuracao = tempoDuracao;
@@ -41,11 +40,11 @@ public class ServicoFuncRequestDto {
         this.servico = servico;
     }
 
-    public Integer getTempoDuracao() {
+    public LocalTime getTempoDuracao() {
         return tempoDuracao;
     }
 
-    public void setTempoDuracao(Integer tempoDuracao) {
+    public void setTempoDuracao(LocalTime tempoDuracao) {
         this.tempoDuracao = tempoDuracao;
     }
 }
