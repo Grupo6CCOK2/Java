@@ -73,6 +73,7 @@ public class SecurityConfiguracao {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(URLS_PERMITIDAS).permitAll()
                         .requestMatchers(HttpMethod.POST, "/clientes").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/servicos", "/servicos/*").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(handling -> handling

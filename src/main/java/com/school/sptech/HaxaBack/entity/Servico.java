@@ -19,6 +19,15 @@ public class Servico {
     @Column(name = "valor", nullable = false, precision = 10, scale = 2)
     private BigDecimal valor;
 
+    @Column(name = "descricao", length = 45)
+    private String descricao;
+    @Column(name = "destaque", nullable = false)
+    private Boolean destaque = false;
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public Boolean getDestaque() { return destaque; }
+    public void setDestaque(Boolean destaque) { this.destaque = Boolean.TRUE.equals(destaque); }
+
     public Integer getIdServico() { return idServico; }
     public void setIdServico(Integer idServico) { this.idServico = idServico; }
 

@@ -11,6 +11,8 @@ public class ServicoMapper {
         Servico servico = new Servico();
         servico.setTipoServico(dto.getTipoServico());
         servico.setValor(dto.getValor());
+        servico.setDescricao(dto.getDescricao());
+        servico.setDestaque(dto.getDestaque());
         return servico;
     }
 
@@ -20,6 +22,8 @@ public class ServicoMapper {
         dto.setIdServico(entity.getIdServico());
         dto.setTipoServico(entity.getTipoServico());
         dto.setValor(entity.getValor());
+        dto.setDescricao(entity.getDescricao());
+        dto.setDestaque(entity.getDestaque());
         return dto;
     }
 }

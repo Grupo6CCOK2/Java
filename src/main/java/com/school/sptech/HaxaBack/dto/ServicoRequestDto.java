@@ -22,6 +22,14 @@ public class ServicoRequestDto {
     @Digits(integer = 8, fraction = 2)
     private BigDecimal valor;
 
+    @Size(max = 45)
+    private String descricao;
+    private Boolean destaque = false;
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public Boolean getDestaque() { return destaque; }
+    public void setDestaque(Boolean destaque) { this.destaque = destaque; }
+
     public String getTipoServico() { return tipoServico; }
     public void setTipoServico(String tipoServico) { this.tipoServico = tipoServico; }
 

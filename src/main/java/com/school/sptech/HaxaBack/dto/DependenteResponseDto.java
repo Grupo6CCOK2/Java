@@ -1,11 +1,17 @@
 package com.school.sptech.HaxaBack.dto;
 
+import java.time.LocalDate;
+
 public class DependenteResponseDto {
 
     private Integer idDependentes;
     private String nome;
     private String parentesco;
     private Integer fkUsuario;
+
+    private LocalDate dataNascimento;
+    public LocalDate getDataNascimento() { return dataNascimento; }
+    public void setDataNascimento(LocalDate dataNascimento) { this.dataNascimento = dataNascimento; }
 
     public DependenteResponseDto() {
     }

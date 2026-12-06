@@ -16,6 +16,7 @@ public class DependenteMapper {
         Dependente dependente = new Dependente();
         dependente.setNome(dto.getNome());
         dependente.setParentesco(dto.getParentesco());
+        dependente.setDataNascimento(dto.getDataNascimento());
         return dependente;
     }
 
@@ -24,12 +25,14 @@ public class DependenteMapper {
             return null;
         }
 
-        return new DependenteResponseDto(
+        DependenteResponseDto resposta = new DependenteResponseDto(
                 entity.getIdDependentes(),
                 entity.getNome(),
                 entity.getParentesco(),
                 entity.getUsuarioId()
         );
+        resposta.setDataNascimento(entity.getDataNascimento());
+        return resposta;
     }
 
     public static List<DependenteResponseDto> toResponse(List<Dependente> entities) {

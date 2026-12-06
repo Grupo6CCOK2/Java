@@ -3,6 +3,8 @@ package com.school.sptech.HaxaBack.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.PastOrPresent;
+import java.time.LocalDate;
 
 public class DependenteRequestDto {
 
@@ -16,6 +18,13 @@ public class DependenteRequestDto {
 
     @NotNull
     private Integer fkUsuario;
+
+    @NotNull
+    @PastOrPresent
+    private LocalDate dataNascimento;
+
+    public LocalDate getDataNascimento() { return dataNascimento; }
+    public void setDataNascimento(LocalDate dataNascimento) { this.dataNascimento = dataNascimento; }
 
     public DependenteRequestDto() {
     }

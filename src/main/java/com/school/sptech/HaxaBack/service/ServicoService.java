@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ServicoService {
@@ -35,6 +37,7 @@ public class ServicoService {
             throw new ObjetoDuplicadoException("Serviço duplicado");
         }
 
+        validarDestaque(servicoParaCriar, null);
         return servicoRepository.save(servicoParaCriar);
     }
 
@@ -48,7 +51,16 @@ public class ServicoService {
         }
 
         servicoParaAtualizar.setIdServico(id);
+        validarDestaque(servicoParaAtualizar, id);
         return servicoRepository.save(servicoParaAtualizar);
+    }
+
+    private void validarDestaque(Servico servico, Integer id) {
+        if (!Boolean.TRUE.equals(servico.getDestaque())) return;
+        long quantidade = servicoRepository.countByDestaqueTrue();
+        if (id != null && servicoRepository.findById(id).map(atual -> Boolean.TRUE.equals(atual.getDestaque())).orElse(false)) quantidade--;
+        if (quantidade >= 3) throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Escolha no máximo três serviços em destaque. Desmarque um dos atuais antes de incluir outro.");
     }
 
 }

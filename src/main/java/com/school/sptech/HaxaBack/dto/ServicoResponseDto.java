@@ -15,6 +15,13 @@ public class ServicoResponseDto {
     @Schema(description = "Valor cobrado pelo serviço", example = "50.00")
     private BigDecimal valor;
 
+    private String descricao;
+    private Boolean destaque;
+    public String getDescricao() { return descricao; }
+    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public Boolean getDestaque() { return destaque; }
+    public void setDestaque(Boolean destaque) { this.destaque = destaque; }
+
     public Integer getIdServico() { return idServico; }
     public void setIdServico(Integer idServico) { this.idServico = idServico; }
 

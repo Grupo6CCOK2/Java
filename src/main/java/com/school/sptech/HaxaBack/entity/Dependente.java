@@ -3,6 +3,7 @@ package com.school.sptech.HaxaBack.entity;
 import jakarta.persistence.*;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
@@ -24,6 +25,12 @@ public class Dependente {
 
     @Column(name = "parentesco", nullable = false, length = 45)
     private String parentesco;
+
+    @Column(name = "dt_nascimento")
+    private LocalDate dataNascimento;
+
+    public LocalDate getDataNascimento() { return dataNascimento; }
+    public void setDataNascimento(LocalDate dataNascimento) { this.dataNascimento = dataNascimento; }
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "Usuario_idUsuario", insertable = false, updatable = false, nullable = false)

@@ -8,5 +8,6 @@ import org.springframework.stereotype.Repository;
 public interface ServicoRepository extends JpaRepository<Servico, Integer> {
 
     boolean existsByTipoServico(String tipoServico);
+    long countByDestaqueTrue();
     boolean existsByTipoServicoAndIdServicoNot(String tipoServico, Integer idServico);
 }
